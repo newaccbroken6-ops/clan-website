@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LINUX ⚡ Free Fire Guild Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", "Segoe UI", sans-serif;
+      }
+
+      :root {
+        --primary: #6a11cb;
+        --primary-dark: #2575fc;
+        --secondary: #1e1e1e;
+        --accent: #00c9ff;
+        --background: #0a0a0a;
+        --card-bg: rgba(30, 30, 30, 0.8);
+        --text: #ffffff;
+        --text-muted: #b0b0b0;
+        --success: #2ecc71;
+        --warning: #f39c12;
+        --info: #3498db;
+        --glow: 0 0 20px rgba(106, 17, 203, 0.3);
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          #0a0a0a 0%,
+          #1a1a2e 50%,
+          #2c003e 100%
+        );
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+            circle at 20% 80%,
+            rgba(106, 17, 203, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(0, 201, 255, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 40% 40%,
+            rgba(37, 117, 252, 0.05) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: var(--accent);
+        border-radius: 50%;
+        animation: float 6s infinite linear;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(100vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-100px) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Header Styles */
+      .header {
+        text-align: center;
+        padding: 30px 20px;
+        position: relative;
+        background: rgba(30, 30, 30, 0.6);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        margin-bottom: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: var(--glow);
+      }
+
+      .brand {
+        font-size: 3.5rem;
+        font-weight: 900;
+        background: linear-gradient(
+          45deg,
+          var(--primary),
+          var(--accent),
+          var(--primary)
+        );
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradientShift 3s ease infinite;
+        margin-bottom: 10px;
+        letter-spacing: 2px;
+        text-shadow: 0 0 30px rgba(106, 17, 203, 0.5);
+      }
+
+      @keyframes gradientShift {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      .tagline {
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+        font-weight: 300;
+      }
+
+      .powered-by {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: var(--card-bg);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: var(--accent);
+        border: 1px solid rgba(253, 203, 110, 0.3);
+        backdrop-filter: blur(10px);
+      }
+
+      /* Tab Navigation */
+      .tab-nav {
+        display: flex;
+        background: rgba(30, 30, 30, 0.6);
+        border-radius: 15px;
+        padding: 8px;
+        margin-bottom: 25px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 12px 15px;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .tab-btn:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .tab-btn.active {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        box-shadow: 0 5px 15px rgba(255, 62, 62, 0.3);
+      }
+
+      /* Main Content - Fixed Layout */
+      .main-content {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 25px;
+        flex: 1;
+        min-height: 600px;
+      }
+
+      /* Left Column - Forms */
+      .left-column {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+      }
+
+      /* Right Column - Results */
+      .right-column {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+      }
+
+      /* Card Styles */
+      .card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 25px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
+      .card:hover::before {
+        left: 100%;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), var(--glow);
+        border-color: rgba(255, 62, 62, 0.3);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.5rem;
+        box-shadow: 0 5px 15px rgba(255, 62, 62, 0.3);
+      }
+
+      .card-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        background: linear-gradient(45deg, var(--text), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* Form Styles */
+      .form-group {
+        margin-bottom: 20px;
+        position: relative;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-muted);
+        font-weight: 500;
+        font-size: 0.9rem;
+      }
+
+      .form-input,
+      .form-select {
+        width: 100%;
+        padding: 14px 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+      }
+
+      .form-input:focus,
+      .form-select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 62, 62, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .form-input::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+      }
+
+      .btn {
+        padding: 14px 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
+      .btn:hover::before {
+        left: 100%;
+      }
+
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        box-shadow: 0 5px 15px rgba(255, 62, 62, 0.3);
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(
+          135deg,
+          var(--primary-dark),
+          var(--primary)
+        );
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255, 62, 62, 0.4);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, var(--success), #27ae60);
+        color: white;
+        box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+      }
+
+      .btn-success:hover {
+        background: linear-gradient(135deg, #27ae60, var(--success));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(46, 204, 113, 0.4);
+      }
+
+      .btn-warning {
+        background: linear-gradient(135deg, var(--warning), #e67e22);
+        color: white;
+        box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+      }
+
+      .btn-warning:hover {
+        background: linear-gradient(135deg, #e67e22, var(--warning));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(243, 156, 18, 0.4);
+      }
+
+      .btn-info {
+        background: linear-gradient(135deg, var(--info), #2980b9);
+        color: white;
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+      }
+
+      .btn-info:hover {
+        background: linear-gradient(135deg, #2980b9, var(--info));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+      }
+
+      .btn-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 15px;
+      }
+
+      /* Result Styles */
+      .result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        display: none;
+        line-height: 1.5;
+        white-space: pre-line;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        animation: slideUp 0.3s ease;
+        font-size: 0.9rem;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .result.success {
+        background: rgba(46, 204, 113, 0.1);
+        border-color: rgba(46, 204, 113, 0.3);
+        color: #2ecc71;
+      }
+
+      .result.error {
+        background: rgba(231, 76, 60, 0.1);
+        border-color: rgba(231, 76, 60, 0.3);
+        color: #e74c3c;
+      }
+
+      .result.info {
+        background: rgba(52, 152, 219, 0.1);
+        border-color: rgba(52, 152, 219, 0.3);
+        color: #3498db;
+      }
+
+      /* Guild Info Styles - Full Height */
+      .guild-info {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 25px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        min-height: 600px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .guild-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .guild-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.8rem;
+        box-shadow: 0 8px 25px rgba(255, 62, 62, 0.3);
+      }
+
+      .guild-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(45deg, var(--text), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 5px;
+      }
+
+      .guild-subtitle {
+        color: var(--text-muted);
+        font-size: 1rem;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .info-card {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .info-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--primary);
+        box-shadow: 0 5px 15px rgba(255, 62, 62, 0.2);
+      }
+
+      .info-label {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+      }
+
+      .info-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 20px 0 15px 0;
+        padding-bottom: 8px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        color: var(--accent);
+      }
+
+      .players-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+      }
+
+      .player-card {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .player-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+      }
+
+      .player-name {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--text);
+        font-size: 0.9rem;
+      }
+
+      .player-details {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        margin: 20px 0;
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-left: 3px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Tab Content */
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+      }
+
+      /* Footer */
+      .footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 25px 20px;
+        color: var(--text-muted);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(30, 30, 30, 0.6);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+      }
+
+      .credit {
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+      }
+
+      .credit a {
+        color: var(--accent);
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      .credit a:hover {
+        color: var(--primary);
+        text-shadow: 0 0 10px rgba(253, 203, 110, 0.5);
+      }
+
+      .disclaimer {
+        font-size: 0.8rem;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.5;
+        opacity: 0.8;
+      }
+
+      /* Welcome Screen */
+      .welcome-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          #0a0a0a 0%,
+          #1a1a2e 50%,
+          #16213e 100%
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        transition: opacity 0.5s ease;
+      }
+
+      .welcome-brand {
+        font-size: 4rem;
+        font-weight: 900;
+        background: linear-gradient(
+          45deg,
+          var(--primary),
+          var(--accent),
+          var(--primary)
+        );
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradientShift 3s ease infinite, pulse 2s ease-in-out infinite;
+        margin-bottom: 25px;
+        letter-spacing: 3px;
+        text-shadow: 0 0 40px rgba(255, 62, 62, 0.6);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .welcome-tagline {
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        margin-bottom: 40px;
+        text-align: center;
+        font-weight: 300;
+      }
+
+      .start-btn {
+        padding: 18px 40px;
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(255, 62, 62, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .start-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
+      .start-btn:hover::before {
+        left: 100%;
+      }
+
+      .start-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 15px 40px rgba(255, 62, 62, 0.4);
+      }
+
+      /* Mobile Optimizations */
+      @media (max-width: 1024px) {
+        .main-content {
+          grid-template-columns: 350px 1fr;
+          gap: 20px;
+        }
+
+        .brand {
+          font-size: 3rem;
+        }
+
+        .guild-title {
+          font-size: 1.8rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+
+        .main-content {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .left-column,
+        .right-column {
+          gap: 20px;
+        }
+
+        .header {
+          padding: 25px 15px;
+        }
+
+        .brand {
+          font-size: 2.5rem;
+        }
+
+        .welcome-brand {
+          font-size: 3rem;
+        }
+
+        .card {
+          padding: 20px;
+        }
+
+        .card-title {
+          font-size: 1.4rem;
+        }
+
+        .card-icon {
+          width: 45px;
+          height: 45px;
+          font-size: 1.3rem;
+        }
+
+        .btn {
+          padding: 12px 16px;
+          font-size: 0.9rem;
+        }
+
+        .btn-group {
+          grid-template-columns: 1fr;
+        }
+
+        .guild-header {
+          flex-direction: column;
+          text-align: center;
+        }
+
+        .guild-icon {
+          margin-right: 0;
+          margin-bottom: 12px;
+        }
+
+        .info-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .players-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .powered-by {
+          position: relative;
+          top: auto;
+          right: auto;
+          margin-top: 10px;
+          display: inline-block;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .brand {
+          font-size: 2rem;
+        }
+
+        .welcome-brand {
+          font-size: 2.5rem;
+        }
+
+        .guild-title {
+          font-size: 1.5rem;
+        }
+
+        .tab-btn {
+          font-size: 0.85rem;
+          padding: 10px 12px;
+        }
+
+        .card {
+          padding: 15px;
+        }
+      }
+
+      /* Scrollbar Styling */
+      .result::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .result::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+      }
+
+      .result::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 3px;
+      }
+
+      .result::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-dark);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Animated Background Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-brand">LINUX ⚡</div>
+      <div class="welcome-tagline">Free Fire Guild Management System</div>
+      <button class="start-btn" id="startBtn">
+        <i class="fas fa-play"></i> CLICK TO START
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container" id="mainContent" style="display: none">
+      <div class="header">
+        <div class="brand">LINUX ⚡</div>
+        <div class="tagline">
+          Professional Free Fire Guild Management System
+        </div>
+        <div class="powered-by">
+          <i class="fas fa-shield-alt"></i> Guild Manager
+        </div>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="info">
+          <i class="fas fa-info-circle"></i> Guild Information
+        </button>
+
+      </div>
+
+      <div class="main-content">
+        <!-- Left Column - Forms -->
+        <div class="left-column">
+          <!-- Guild Information Tab -->
+          <div class="tab-content active" id="infoTab">
+            <div class="card fade-in">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-search"></i>
+                </div>
+                <div class="card-title">SEARCH GUILD</div>
+              </div>
+
+              <form id="guildForm">
+                <div class="form-group">
+                  <label class="form-label" for="guildId">
+                    <i class="fas fa-id-card"></i> Guild ID
+                  </label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    id="guildId"
+                    placeholder="Enter Guild ID (e.g., 1234567)"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="region">
+                    <i class="fas fa-globe"></i> Region
+                  </label>
+                  <select class="form-select" id="region" required>
+                    <option value="">Select Region</option>
+                    <option value="IND">IND (India)</option>
+                    <option value="BR">BR (Brazil)</option>
+                    <option value="US">US (United States)</option>
+                    <option value="NA">NA (North America)</option>
+                    <option value="SAC">SAC (South America)</option>
+                    <option value="BD">BD (Bangladesh)</option>
+                    <option value="VN">VN (Vietnam)</option>
+                    <option value="ME">ME (Middle East)</option>
+                    <option value="SG">SG (Singapore)</option>
+                    <option value="PK">PK (Pakistan)</option>
+                    <option value="ID">ID (Indonesia)</option>
+                    <option value="TH">TH (Thailand)</option>
+                    <option value="TW">TW (Taiwan)</option>
+                    <option value="EU">EU (Europe)</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-search"></i>
+                  <span>SEARCH GUILD</span>
+                  <i class="fas fa-bolt"></i>
+                </button>
+              </form>
+
+              <div class="loading" id="loadingInfo">
+                <div class="spinner"></div>
+                <div style="margin-top: 15px; color: var(--text-muted)">
+                  <i class="fas fa-sync-alt fa-spin"></i> Fetching guild
+                  information...
+                </div>
+              </div>
+              <div class="result" id="resultInfo"></div>
+            </div>
+          </div>
+
+
+        </div>
+
+        <!-- Right Column - Results -->
+        <div class="right-column">
+          <!-- Guild Information Display -->
+          <div class="guild-info fade-in delay-1" id="guildInfo">
+            <div class="guild-header">
+              <div class="guild-icon">
+                <i class="fas fa-info-circle"></i>
+              </div>
+              <div>
+                <div class="guild-title">Guild Information</div>
+                <div class="guild-subtitle">
+                  Search for a guild to view detailed information
+                </div>
+              </div>
+            </div>
+            <div
+              style="
+                text-align: center;
+                margin-top: 50px;
+                color: var(--text-muted);
+              "
+            >
+              <i
+                class="fas fa-search fa-3x"
+                style="margin-bottom: 20px; opacity: 0.5"
+              ></i>
+              <p>Enter a Guild ID and Region to search for guild information</p>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+      <div class="footer fade-in delay-2">
+        <div class="credit">
+          <i class="fas fa-fire"></i> Developed by
+          <a href="linux" target="_blank"
+            >LINUX</a
+          >
+          <i class="fas fa-bolt"></i>
+        </div>
+        <div class="disclaimer">
+          <i class="fas fa-exclamation-triangle"></i>
+          This tool is for educational purposes only. Use at your own risk. The
+          developer is not responsible for any account restrictions.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Create animated particles
+      function createParticles() {
+        const particlesContainer = document.getElementById("particles");
+        const particleCount = 50;
+
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+
+          // Random properties
+          const size = Math.random() * 3 + 1;
+          const left = Math.random() * 100;
+          const animationDuration = Math.random() * 6 + 4;
+          const animationDelay = Math.random() * 5;
+
+          particle.style.width = `${size}px`;
+          particle.style.height = `${size}px`;
+          particle.style.left = `${left}%`;
+          particle.style.animationDuration = `${animationDuration}s`;
+          particle.style.animationDelay = `${animationDelay}s`;
+
+          particlesContainer.appendChild(particle);
+        }
+      }
+
+      // DOM Elements
+      const welcomeScreen = document.getElementById("welcomeScreen");
+      const mainContent = document.getElementById("mainContent");
+      const startBtn = document.getElementById("startBtn");
+
+      // Tab elements
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabContents = document.querySelectorAll(".tab-content");
+
+      // Guild Info elements
+      const guildForm = document.getElementById("guildForm");
+      const loadingInfo = document.getElementById("loadingInfo");
+      const resultInfo = document.getElementById("resultInfo");
+      const guildInfoElement = document.getElementById("guildInfo");
+
+      // Info display elements
+      let actionHistoryList = [];
+
+      // Initialize particles
+      createParticles();
+
+      // Start Button Click Event
+      startBtn.addEventListener("click", () => {
+        welcomeScreen.style.opacity = "0";
+        setTimeout(() => {
+          welcomeScreen.style.display = "none";
+          mainContent.style.display = "flex";
+
+          // Trigger animations
+          document.querySelectorAll(".fade-in").forEach((el) => {
+            el.style.animationPlayState = "running";
+          });
+        }, 500);
+      });
+
+      // Tab Switching
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tabId = btn.getAttribute("data-tab");
+
+          // Update active tab button
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          // Update active tab content
+          tabContents.forEach((content) => content.classList.remove("active"));
+          document.getElementById(tabId + "Tab").classList.add("active");
+
+          // Show/hide appropriate info panels
+          guildInfoElement.style.display = "flex";
+        });
+      });
+
+      // Helper function to show results
+      function showResult(element, message, type) {
+        element.textContent = message;
+        element.className = "result " + type;
+        element.style.display = "block";
+        element.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      // Guild Form Submission (Info Tab)
+      guildForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const guildId = document.getElementById("guildId").value.trim();
+        const region = document.getElementById("region").value;
+
+        if (!guildId || !region) {
+          showResult(
+            resultInfo,
+            "❌ Please enter both Guild ID and Region",
+            "error"
+          );
+          return;
+        }
+
+        // Show loading
+        loadingInfo.style.display = "block";
+        resultInfo.style.display = "none";
+
+        try {
+          const response = await fetch(
+            `/guild?guild_id=${guildId}&region=${region}`
+          );
+          const data = await response.json();
+
+          // Hide loading
+          loadingInfo.style.display = "none";
+
+          if (data.status === "success") {
+            displayGuildInfo(data);
+            showResult(
+              resultInfo,
+              "✅ Guild information fetched successfully!",
+              "success"
+            );
+          } else {
+            showResult(resultInfo, `❌ ERROR: ${data.error}`, "error");
+          }
+        } catch (error) {
+          // Hide loading
+          loadingInfo.style.display = "none";
+          showResult(
+            resultInfo,
+            `🌐 NETWORK ERROR!
+
+Failed to connect to server.
+Error: ${error.message}`,
+            "error"
+          );
+        }
+      });
+
+      // Display Guild Information
+      function displayGuildInfo(data) {
+        const guildInfoHTML = `
+                <div class="guild-header">
+                    <div class="guild-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <div class="guild-title">${data.guild_name}</div>
+                        <div class="guild-subtitle">Guild ID: ${
+                          data.guild_id
+                        } | Region: ${data.guild_region}</div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-label">Guild Level</div>
+                        <div class="info-value">${data.guild_level}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">Members</div>
+                        <div class="info-value">${data.current_members}/${
+          data.max_members
+        }</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">Total Activity</div>
+                        <div class="info-value">${
+                          data.total_activity_points
+                        }</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">Weekly Activity</div>
+                        <div class="info-value">${
+                          data.weekly_activity_points
+                        }</div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-label">Creation Date</div>
+                        <div class="info-value">${data.creation_time}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">Last Slogan Change</div>
+                        <div class="info-value">${data.last_slogan_change}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">Last Notice Change</div>
+                        <div class="info-value">${data.last_notice_change}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">Last Updated</div>
+                        <div class="info-value">${data.last_updated}</div>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <i class="fas fa-crown"></i> Guild Leader
+                </div>
+                <div class="players-grid">
+                    <div class="player-card">
+                        <div class="player-name">${data.guild_leader.name}</div>
+                        <div class="player-details">
+                            UID: ${data.guild_leader.uid}<br>
+                            Level: ${data.guild_leader.level}<br>
+                            Likes: ${data.guild_leader.likes}
+                        </div>
+                    </div>
+                </div>
+
+                ${
+                  data.officers && data.officers.length > 0
+                    ? `
+                <div class="section-title">
+                    <i class="fas fa-star"></i> Guild Officers (${
+                      data.officers.length
+                    })
+                </div>
+                <div class="players-grid">
+                    ${data.officers
+                      .map(
+                        (officer) => `
+                        <div class="player-card">
+                            <div class="player-name">${
+                              officer.name || "Unknown"
+                            }</div>
+                            <div class="player-details">
+                                UID: ${officer.uid}<br>
+                                ${
+                                  officer.level
+                                    ? `Level: ${officer.level}<br>`
+                                    : ""
+                                }
+                                ${
+                                  officer.likes ? `Likes: ${officer.likes}` : ""
+                                }
+                            </div>
+                        </div>
+                    `
+                      )
+                      .join("")}
+                </div>
+                `
+                    : ""
+                }
+
+                ${
+                  data.guild_slogan && data.guild_slogan !== "N/A"
+                    ? `
+                <div class="section-title">
+                    <i class="fas fa-quote-left"></i> Guild Slogan
+                </div>
+                <div class="info-card">
+                    <div class="info-value" style="font-size: 1rem; color: var(--text); font-style: italic;">"${data.guild_slogan}"</div>
+                </div>
+                `
+                    : ""
+                }
+
+                <div class="section-title">
+                    <i class="fas fa-code"></i> API Information
+                </div>
+                <div class="info-card">
+                    <div class="info-label">API Status</div>
+                    <div class="info-value" style="color: var(--success);">🟢 WORKING</div>
+                    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted);">
+                        API Endpoint: /guild?guild_id=ID&region=REGION
+                    </div>
+                </div>
+
+
+            `;
+
+        guildInfoElement.innerHTML = guildInfoHTML;
+      }
+
+      // Initialize default values
+      setTimeout(() => {
+        document.getElementById("guildId").value = "";
+        document.getElementById("region").value = "IND";
+      }, 2000);
+    </script>
+  </body>
+</html>
